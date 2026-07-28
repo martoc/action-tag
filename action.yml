@@ -114,10 +114,37 @@ runs:
         name: tags
         path: ~/tags
       if: ${{ inputs.execute  == 'tag' }}
-    - uses: actions/download-artifact@v8
+    - name: Download tags
+      id: download-tags-1
+      continue-on-error: true
+      uses: actions/download-artifact@v8
       with:
         name: tags
       if: ${{ inputs.execute  == 'load' }}
+    - name: Wait before retrying download
+      shell: bash
+      run: sleep 5
+      if: ${{ inputs.execute == 'load' && steps.download-tags-1.outcome == 'failure' }}
+    - name: Download tags (retry 1)
+      id: download-tags-2
+      continue-on-error: true
+      uses: actions/download-artifact@v8
+      with:
+        name: tags
+      if: ${{ inputs.execute == 'load' && steps.download-tags-1.outcome == 'failure' }}
+    - name: Wait before retrying download
+      shell: bash
+      run: sleep 10
+      if: >-
+        ${{ inputs.execute == 'load' && steps.download-tags-1.outcome == 'failure' &&
+        steps.download-tags-2.outcome == 'failure' }}
+    - name: Download tags (retry 2)
+      uses: actions/download-artifact@v8
+      with:
+        name: tags
+      if: >-
+        ${{ inputs.execute == 'load' && steps.download-tags-1.outcome == 'failure' &&
+        steps.download-tags-2.outcome == 'failure' }}
     - shell: sh
       run: |
         cat $GITHUB_WORKSPACE/tags >> $GITHUB_ENV

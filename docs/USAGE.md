@@ -33,6 +33,7 @@ This GitHub Action tags a repository using semantic versioning based on the comm
 
 ### 3. Download Tags
 - Downloads previously created tags as an artifact if `execute` is set to `load`.
+- Retries the download up to two additional times (with a 5s then 10s backoff) if it fails, to ride out transient GitHub Artifacts API errors such as `ECONNRESET`.
 
 ### 4. Load Tags into Environment
 - Loads the downloaded tags into the GitHub Actions environment if `execute` is set to `load`.
