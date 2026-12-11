@@ -16,7 +16,7 @@ A GitHub Action that calculates and applies semantic version tags to repositorie
 
 ```yaml
 - name: Checkout
-  uses: actions/checkout@v6
+  uses: actions/checkout@v7
   with:
     fetch-depth: 50
     fetch-tags: true
